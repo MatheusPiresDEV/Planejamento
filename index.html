@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planejamento de Quadrinhos e Livros</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+</head>
+<body class="demo-1">
+  <canvas id="background-canvas"></canvas>
+  <div id="app">
+    <!-- Tela de Login -->
+    <div id="login-screen" class="screen active">
+      <div id="large-header" class="large-header">
+        <canvas id="demo-canvas"></canvas>
+      </div>
+      <div class="login-container">
+        <div class="login-card">
+          <h1>Bem-vindo</h1>
+          <form id="login-form">
+            <div class="form-group">
+              <label for="login-name">Nome</label>
+              <input type="text" id="login-name" placeholder="Digite seu nome" required>
+            </div>
+            <div class="form-group">
+              <label for="login-birthday">Data de Aniversário</label>
+              <input type="date" id="login-birthday" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Enviar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tela Principal (com abas) -->
+    <div id="main-screen" class="screen">
+      <!-- Barra de Navegação Fixa -->
+      <nav class="navbar">
+        <div class="navbar-content">
+          <h2 class="navbar-title" id="navbar-brand">Planejador</h2>
+          <button class="hamburger-menu" id="hamburger-btn">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <ul class="nav-tabs" id="nav-menu">
+            <li><button class="nav-btn active" data-tab="home">Início</button></li>
+            <li><button class="nav-btn" data-tab="planning">Planejamento</button></li>
+            <li><button class="nav-btn" data-tab="tracking">Acompanhamento</button></li>
+            <li><button class="nav-btn" data-tab="import">Dados Preexistentes</button></li>
+            <li><button class="nav-btn" data-tab="settings">Configurações</button></li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- Conteúdo das Abas -->
+      <div class="tabs-container">
+        <!-- Aba: Início -->
+        <div id="home-tab" class="tab-content active">
+          <div class="tab-header">
+            <h1 id="welcome-message">Bem-vindo!</h1>
+          </div>
+
+          <div class="birthday-section">
+            <div class="birthday-progress">
+              <div class="color-picker-container">
+                <label for="progress-color">Cor da Barra:</label>
+                <input type="color" id="progress-color" value="#1e88e5">
+              </div>
+              <div class="progress-bar-container">
+                <div class="progress-bar" id="birthday-progress"></div>
+              </div>
+              <p id="birthday-countdown"></p>
+            </div>
+          </div>
+
+          <!-- Seção Acompanhamento -->
+          <section class="cards-section">
+            <h2>Acompanhamento</h2>
+            <div class="cards-grid">
+              <div class="card">
+                <div class="card-number" id="total-hqs">0</div>
+                <div class="card-label">Quadrinhos</div>
+              </div>
+              <div class="card">
+                <div class="card-number" id="total-books">0</div>
+                <div class="card-label">Livros</div>
+              </div>
+              <div class="card">
+                <div class="card-number" id="total-percentage">0%</div>
+                <div class="card-label">Percentual Total</div>
+              </div>
+              <div class="card">
+                <div class="card-number" id="total-read">0</div>
+                <div class="card-label">Lidos</div>
+              </div>
+              <div class="card">
+                <div class="card-number" id="total-unread">0</div>
+                <div class="card-label">Não Lidos</div>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-secondary" onclick="app.showDashboard('tracking')">Dashboard</button>
+              <button class="btn btn-secondary" onclick="app.showList('tracking')">Lista</button>
+            </div>
+          </section>
+
+          <!-- Seção Planejamento -->
+          <section class="cards-section">
+            <h2>Planejamento</h2>
+            <div class="cards-grid">
+              <div class="card">
+                <div class="card-number" id="cart-total">0</div>
+                <div class="card-label">No Carrinho</div>
+              </div>
+              <div class="card">
+                <div class="card-number" id="purchased-total">0</div>
+                <div class="card-label">Comprado</div>
+              </div>
+              <div class="card">
+                <div class="card-number" id="not-purchased-total">0</div>
+                <div class="card-label">Não Comprado</div>
+              </div>
+              <div class="card">
+                <div class="card-number" id="purchase-percentage">0%</div>
+                <div class="card-label">Percentual</div>
+              </div>
+              <div class="card">
+                <div class="card-number" id="cart-price">R$ 0,00</div>
+                <div class="card-label">Preço Total</div>
+              </div>
+              <div class="card">
+                <div class="card-number" id="spent-total">R$ 0,00</div>
+                <div class="card-label">Já Gasto</div>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-secondary" onclick="app.showDashboard('planning')">Dashboard</button>
+              <button class="btn btn-secondary" onclick="app.showList('planning')">Lista</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Aba: Planejamento -->
+        <div id="planning-tab" class="tab-content">
+          <div class="tab-header">
+            <h1>Planejamento de Compras</h1>
+          </div>
+          <div class="planning-container">
+            <div class="upcoming-items-section">
+              <h3>Resumo de Datas</h3>
+              <div class="upcoming-items">
+                <div class="upcoming-card">
+                  <div class="upcoming-number" id="upcoming-count">0</div>
+                  <div class="upcoming-label">Próximos de Vencer</div>
+                </div>
+                <div class="upcoming-card">
+                  <div class="upcoming-number" id="passed-count">0</div>
+                  <div class="upcoming-label">Já Passaram</div>
+                </div>
+                <div class="upcoming-card">
+                  <div class="upcoming-date" id="nearest-date">-</div>
+                  <div class="upcoming-label">Mais Próxima</div>
+                </div>
+              </div>
+            </div>
+            <div id="calendar-container"></div>
+            <div class="add-item-form">
+              <h3>Adicionar Item Sem Data Específica</h3>
+              <form id="planning-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Nome</label>
+                    <input type="text" id="item-name" required>
+                  </div>
+                  <div class="form-group">
+                    <label>Preço</label>
+                    <input type="number" id="item-price" step="0.01" min="0" required>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Foto (URL ou Upload)</label>
+                  <div class="photo-inputs">
+                    <input type="text" id="item-photo-url" placeholder="URL da imagem">
+                    <input type="file" id="item-photo-file" accept="image/*">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Marca</label>
+                    <div class="checkbox-group">
+                      <label><input type="radio" name="brand" value="marvel"> Marvel</label>
+                      <label><input type="radio" name="brand" value="dc"> DC</label>
+                      <label><input type="radio" name="brand" value="other"> Outro</label>
+                    </div>
+                    <input type="text" id="item-brand-other" placeholder="Especifique a marca">
+                  </div>
+                  <div class="form-group">
+                    <label>Categoria</label>
+                    <div class="checkbox-group">
+                      <label><input type="radio" name="category" value="hq"> HQ</label>
+                      <label><input type="radio" name="category" value="book"> Livro</label>
+                      <label><input type="radio" name="category" value="other"> Outro</label>
+                    </div>
+                    <input type="text" id="item-category-other" placeholder="Especifique a categoria">
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Adicionar Item</button>
+              </form>
+            </div>
+            <div id="planning-items-list"></div>
+          </div>
+        </div>
+
+        <!-- Aba: Acompanhamento -->
+        <div id="tracking-tab" class="tab-content">
+          <div class="tab-header">
+            <h1>Acompanhamento de Leituras</h1>
+          </div>
+          <div class="tracking-container">
+            <div class="add-item-form">
+              <h3>Adicionar Item Já Comprado</h3>
+              <form id="tracking-form">
+                <div class="form-group">
+                  <label>Nome</label>
+                  <input type="text" id="tracking-item-name" required>
+                </div>
+                <div class="form-group">
+                  <label>Categoria</label>
+                  <div class="checkbox-group">
+                    <label><input type="radio" name="tracking-category" value="hq"> HQ</label>
+                    <label><input type="radio" name="tracking-category" value="book"> Livro</label>
+                  </div>
+                </div>
+                <div id="tracking-hq-fields" style="display:none;">
+                  <div class="form-group">
+                    <label>Personagem</label>
+                    <input type="text" id="tracking-character">
+                  </div>
+                  <div class="form-group">
+                    <label>Marca</label>
+                    <div class="checkbox-group">
+                      <label><input type="radio" name="tracking-brand" value="marvel"> Marvel</label>
+                      <label><input type="radio" name="tracking-brand" value="dc"> DC</label>
+                      <label><input type="radio" name="tracking-brand" value="other"> Outro</label>
+                    </div>
+                    <input type="text" id="tracking-brand-other" placeholder="Especifique a marca">
+                  </div>
+                </div>
+                <div id="tracking-book-fields" style="display:none;">
+                  <div class="form-group">
+                    <label>Marca/Série</label>
+                    <input type="text" id="tracking-brand-book">
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Adicionar Item</button>
+              </form>
+            </div>
+            <div id="tracking-items-list"></div>
+          </div>
+        </div>
+
+        <!-- Aba: Dados Preexistentes -->
+        <div id="import-tab" class="tab-content">
+          <div class="tab-header">
+            <h1>Dados Preexistentes</h1>
+          </div>
+          <div class="import-container">
+            <div class="stats-card">
+              <p>Quantidade de itens no site: <strong id="total-items-count">0</strong></p>
+            </div>
+            <div class="import-actions">
+              <button class="btn btn-primary" onclick="app.copyAllData()">Copiar Todos os Dados</button>
+              <button class="btn btn-primary" onclick="app.showPasteModal()">Colar Dados</button>
+              <button class="btn btn-primary" onclick="app.printData()">Imprimir</button>
+            </div>
+            <div id="paste-modal" class="modal" style="display:none;">
+              <div class="modal-content large">
+                <span class="close" onclick="document.getElementById('paste-modal').style.display='none'">&times;</span>
+                <h2>Colar Dados</h2>
+                <textarea id="paste-data" placeholder="Cole os dados aqui" style="min-height: 300px; width: 100%; padding: 15px; font-family: monospace; border: 2px solid var(--border-color); border-radius: 8px; resize: vertical;"></textarea>
+                <button class="btn btn-primary" style="margin-top: 15px;" onclick="app.pasteData()">Colar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aba: Configurações -->
+        <div id="settings-tab" class="tab-content">
+          <div class="tab-header">
+            <h1>Configurações</h1>
+          </div>
+          <div class="settings-container">
+            <form id="settings-form">
+              <div class="form-group">
+                <label for="settings-name">Nome</label>
+                <input type="text" id="settings-name" required>
+              </div>
+              <div class="form-group">
+                <label for="settings-birthday">Data de Aniversário</label>
+                <input type="date" id="settings-birthday" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+            </form>
+            <div class="logout-section">
+              <button class="btn btn-danger" onclick="app.logout()">Sair</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal para Adicionar Item via Calendário -->
+      <div id="calendar-modal" class="modal" style="display:none;">
+        <div class="modal-content">
+          <span class="close" onclick="document.getElementById('calendar-modal').style.display='none'">&times;</span>
+          <h2>Adicionar Item</h2>
+          <form id="calendar-form">
+            <div class="form-group">
+              <label>Nome</label>
+              <input type="text" id="modal-item-name" required>
+            </div>
+            <div class="form-group">
+              <label>Preço</label>
+              <input type="number" id="modal-item-price" step="0.01" min="0" required>
+            </div>
+            <div class="form-group">
+              <label>Foto (URL)</label>
+              <input type="text" id="modal-item-photo">
+            </div>
+            <div class="form-group">
+              <label>Marca</label>
+              <select id="modal-item-brand">
+                <option>Marvel</option>
+                <option>DC</option>
+                <option>Outro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Categoria</label>
+              <select id="modal-item-category">
+                <option>HQ</option>
+                <option>Livro</option>
+                <option>Outro</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Modal para Editar Item do Calendário -->
+      <div id="edit-calendar-modal" class="modal" style="display:none;">
+        <div class="modal-content">
+          <span class="close" onclick="document.getElementById('edit-calendar-modal').style.display='none'">&times;</span>
+          <h2>Editar Item</h2>
+          <form id="edit-calendar-form">
+            <div class="form-group">
+              <label>Nome</label>
+              <input type="text" id="edit-modal-item-name" required>
+            </div>
+            <div class="form-group">
+              <label>Preço</label>
+              <input type="number" id="edit-modal-item-price" step="0.01" min="0" required>
+            </div>
+            <div class="form-group">
+              <label>Foto (URL)</label>
+              <input type="text" id="edit-modal-item-photo">
+            </div>
+            <div class="form-group">
+              <label>Marca</label>
+              <select id="edit-modal-item-brand">
+                <option>Marvel</option>
+                <option>DC</option>
+                <option>Outro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Categoria</label>
+              <select id="edit-modal-item-category">
+                <option>HQ</option>
+                <option>Livro</option>
+                <option>Outro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>
+                <input type="checkbox" id="edit-modal-item-purchased"> Comprado
+              </label>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button type="submit" class="btn btn-primary">Salvar</button>
+              <button type="button" class="btn btn-danger" onclick="app.deleteEditingItem()">Deletar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Modal para Dashboard -->
+      <div id="dashboard-modal" class="modal" style="display:none;">
+        <div class="modal-content large">
+          <span class="close" onclick="document.getElementById('dashboard-modal').style.display='none'">&times;</span>
+          <h2>Dashboard</h2>
+          <div class="charts-container">
+            <div class="chart-wrapper">
+              <canvas id="chart-bar"></canvas>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chart-pie"></canvas>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chart-line"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal para Lista -->
+      <div id="list-modal" class="modal" style="display:none;">
+        <div class="modal-content large">
+          <span class="close" onclick="document.getElementById('list-modal').style.display='none'">&times;</span>
+          <h2>Lista de Itens</h2>
+          <div class="list-controls">
+            <input type="text" id="list-search" placeholder="Pesquisar...">
+            <select id="list-filter">
+              <option value="">Todos os filtros</option>
+            </select>
+          </div>
+          <div id="list-items-container"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bibliotecas externas -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+
+  <!-- Script principal -->
+  <script src="script.js"></script>
+</body>
+</html>
